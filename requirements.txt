@@ -1,0 +1,9 @@
+streamlit>=1.50
+ultralytics>=8.4
+opencv-python-headless>=4.9
+streamlit-folium>=0.24
+folium>=0.17
+networkx>=3.2
+numpy
+pandas
+requests

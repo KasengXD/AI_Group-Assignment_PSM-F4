@@ -1,0 +1,12 @@
+# UMPSA theme. Blue #1A478F, teal #009FA0 and yellow #FDD301 are taken from
+# the official logo file (assets/umpsa_logo.png).
+[theme]
+base = "light"
+primaryColor = "#1A478F"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F5F0E6"
+textColor = "#0F1E3D"
+font = "sans serif"
+
+[server]
+maxUploadSize = 200
