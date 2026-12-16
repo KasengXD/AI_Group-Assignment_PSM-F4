@@ -1,85 +1,148 @@
-# ASAPWatch: UMPSA Gambang Campus Safety Watch
+# ASAPWatch — UMPSA Campus Fire & Smoke Detection System
 
-AI fire & smoke detection for campus CCTV, built for BSD3513 Introduction to
-Artificial Intelligence.
+![Python](https://img.shields.io/badge/Python-3.10%2B-blue?logo=python&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-Web%20App-FF4B4B?logo=streamlit&logoColor=white)
+![Computer Vision](https://img.shields.io/badge/AI-YOLO%20Object%20Detection-00A86B)
+![Course](https://img.shields.io/badge/UMPSA-BSD3513%20Artificial%20Intelligence-003366)
 
-**AI detects → a person confirms → the team responds.**
+**ASAPWatch (UMPSA Safety Watch)** is an AI-powered campus fire and smoke monitoring prototype developed for **BSD3513 Introduction to Artificial Intelligence** at **Universiti Malaysia Pahang Al-Sultan Abdullah (UMPSA)**. The system integrates real-time YOLO computer vision detection with automated geospatial graph routing for UMPSA Gambang to detect fire hazards early, filter false alarms, dispatch campus security, and guide occupants to safe assembly points.
 
-- A YOLO26 nano model, trained on the D-Fire dataset, finds fire and smoke in camera frames.
-- An **alert rule** raises an alarm only when fire or smoke stays above a confidence threshold for several frames in a row, which cuts false alarms from fog, sunsets and steam.
-- A **security console** lets the officer confirm the fire or mark a false alarm, then shows a patrol route and an evacuation route (A* search on OpenStreetMap paths), who to call and a ready-to-send evacuation message.
+🔗 **Live Deployed App:** `[Paste your Streamlit Community Cloud URL here]`
 
-> Camera feeds are simulated with D-Fire videos. Routes are indicative and use assumed assembly points until UMPSA's real ones are added.
+---
 
-Live app: `[add your Streamlit URL]`
+## Key Features
 
-## Pages
+- **Campus Watch (`Security → Campus Watch`):** Monitors campus CCTV feeds (such as `CAM-05 · KK1 / KK3 / Payung Putih`) using a custom-trained YOLO model (`models/best.pt`) to localize `fire` and `smoke` instances with real-time bounding boxes and confidence scores.
+- **Temporal False-Alarm Filtering:** Provides interactive simulation controls to suppress transient false positives before triggering an emergency dispatch:
+  - **Camera feed to play:** Switch between monitored campus camera streams
+  - **Alert threshold:** Minimum detection confidence required (default: `0.50`)
+  - **Frames in a row for an alert:** Consecutive positive frames needed to confirm an incident (default: `5`)
+  - **Process every Nth frame:** Frame-sampling interval for real-time inference speed (default: `4`)
+- **Interactive Campus Map & Emergency Routing:** Built over UMPSA's pedestrian footpath network using Leaflet/Folium with live status indicators and automated pathfinding:
+  - **Green markers:** Camera normal
+  - **Red markers:** Active fire/smoke alert
+  - **Blue flags:** Campus assembly points
+  - **Dark blue shields:** Campus security posts
+  - **Grey lines:** Pedestrian walking paths
+  - **Orange line:** Shortest security patrol dispatch route to the triggered camera
+  - **Blue dashed line:** Safest pedestrian evacuation route to the nearest assembly point
+- **Custom Media Inference (`AI model → Detect`):** Upload standalone images or video clips for on-demand fire and smoke detection.
+- **Evaluation Dashboard (`AI model → Model Performance`):** Visualizes validation metrics (`results/metrics.json`), training loss/mAP curves, confusion matrices, and Precision-Recall / F1 curves.
+- **Project Overview (`Project → About`):** Summarizes system background, campus deployment scope, and project objectives.
 
-| Page | What it does |
-|---|---|
-| Campus Watch (opens first) | Security console: simulated camera feed, alert, confirm or false alarm, campus map with walking paths and routes, contacts, evacuation message, alert log |
-| Detect | Run the model on an uploaded image or video; compare single-frame alerts with the alert rule |
-| Model Performance | Test-set metrics, confusion matrix, PR curve, alert-rule evaluation |
-| About | Problem, how it works, setup status |
+---
 
-## Folder structure
+## Interface Preview
 
+> *Create a `screenshots/` folder in this repository and upload your interface screenshots using the filenames below.*
+
+| Campus Watch & Emergency Routing | Model Performance Dashboard |
+| :---: | :---: |
+| ![Campus Watch Dashboard](screenshots/campus_watch.png) | ![Model Performance](screenshots/model_performance.png) |
+
+---
+
+## Repository Structure
+
+```text
+umpsa-safety-watch/
+├── app.py                        # Main Streamlit entry point & sidebar navigation
+├── requirements.txt              # Python package dependencies
+├── packages.txt                  # System-level packages for cloud deployment
+├── .streamlit/
+│   ├── config.toml               # Streamlit theme and server settings
+│   └── secrets.toml.example      # Template for alert/API credentials
+├── app_pages/
+│   ├── campus_watch.py           # Live/simulated CCTV monitor & interactive campus map
+│   ├── detect.py                 # Custom image & video upload inference page
+│   ├── performance.py            # Validation metrics & evaluation plots viewer
+│   └── home.py                   # Project overview ("About") page
+├── core/
+│   ├── config.py                 # Camera coordinates, thresholds, and campus constants
+│   ├── detector.py               # YOLO model loader and frame inference engine
+│   ├── maps.py                   # Leaflet/Folium campus map & marker rendering
+│   ├── notify.py                 # Emergency alert notification handler
+│   ├── routing.py                # Campus graph pathfinding (security patrol & evacuation)
+│   ├── state.py                  # Streamlit session state management
+│   └── theme.py                  # Custom UI styling and branding assets
+├── models/
+│   └── best.pt                   # Trained YOLO fire & smoke detection weights
+├── scripts/
+│   ├── train_colab.py            # YOLO model training pipeline
+│   ├── build_campus_graph.py     # UMPSA pedestrian footpath graph builder
+│   └── eval_alert_rule.py        # Consecutive-frame alert rule evaluation script
+├── results/
+│   ├── metrics.json              # Saved validation performance metrics
+│   └── plots/                    # Confusion matrices, PR/F1 curves, validation batches
+├── demo_images/                  # Sample images for inference testing
+├── demo_videos/                  # Sample surveillance footage (cam05.mp4)
+└── assets/                       # ASAPWatch and UMPSA logos
 ```
-app.py                     entry point (navigation)
-app_pages/                 home.py, detect.py, campus_watch.py, performance.py
-core/
-  config.py                ALL settings you edit: coordinates, contacts, thresholds
-  detector.py              YOLO inference, alert rule, video reader
-  routing.py               A* / Dijkstra shortest routes, fire-area blocking
-  maps.py                  folium campus map (paths, cameras, routes)
-  state.py                 incident and log state
-  notify.py                Telegram test-group message (optional)
-  theme.py                 UMPSA colours and styled components
-scripts/
-  train_colab.py           train on D-Fire in Colab, export metrics + plots
-  eval_alert_rule.py       single-frame vs alert-rule comparison
-  build_campus_graph.py    download campus walking paths (osmnx)
-models/best.pt             your trained weights (add)
-demo_videos/cam01.mp4 ...  short D-Fire clips, one per camera (add)
-demo_images/               D-Fire test images + UMPSA trial photos (add)
-data/umpsa_walk.graphml    campus paths (made by the script)
-results/                   metrics.json, plots/, alert_rule_eval.csv (from scripts)
-assets/umpsa_logo.png      official UMPSA logo (add)
+
+---
+
+## Local Installation & Setup
+
+### 1. Clone the Repository
+```bash
+git clone [https://github.com/](https://github.com/)[your-username]/umpsa-safety-watch.git
+cd umpsa-safety-watch
 ```
 
-## Setup, step by step
+### 2. Create & Activate a Virtual Environment
+- **Windows (PowerShell):**
+  ```powershell
+  python -m venv .venv
+  .\.venv\Scripts\Activate.ps1
+  ```
+- **macOS / Linux:**
+  ```bash
+  python3 -m venv .venv
+  source .venv/bin/activate
+  ```
 
-1. **Install** (Python 3.10–3.12):
-   ```
-   pip install -r requirements.txt
-   ```
-2. **Train the model** with `scripts/train_colab.py`, ideally in a Kaggle notebook with the Kaggle copy of D-Fire attached (no upload needed; Colab also works). Copy `best.pt` to `models/` and the `results/` folder into this repo.
-3. **Demo videos:** pick 5 short D-Fire surveillance clips (10–20 s), rename them `cam01.mp4` … `cam05.mp4` and put them in `demo_videos/`. Give CAM-03 a clip where fire appears clearly after a few seconds, so the alert triggers at a predictable moment.
-4. **Coordinates:** all camera, security post and assembly point positions are set in `LOCATIONS` in `core/config.py` (from Google Maps).
-5. **Campus paths:** `pip install osmnx`, then `python scripts/build_campus_graph.py`. Commit `data/umpsa_walk.graphml`.
-6. **Alert-rule evaluation (optional but recommended):** list clips in `results/video_labels.csv` and run `python scripts/eval_alert_rule.py`.
-7. **Logo:** add the official UMPSA logo as `assets/umpsa_logo.png`.
-8. **Run:**
-   ```
-   streamlit run app.py
-   ```
+### 3. Install Dependencies
+```bash
+pip install --upgrade pip
+pip install -r requirements.txt
+```
 
-Without steps 4–6 the app still runs: it shows placeholder positions, straight-line routes and a note where data is missing.
+### 4. Configure Secrets *(Optional)*
+If enabling external alert notifications, copy the example template and add your credentials:
+```bash
+cp .streamlit/secrets.toml.example .streamlit/secrets.toml
+```
 
-## Deploy on Streamlit Community Cloud
+### 5. Launch the Web App
+```bash
+streamlit run app.py
+```
+Access the interface in your browser at `http://localhost:8501`.
 
-1. Push the repo to GitHub (including `models/best.pt`, demo videos, `data/` and `results/`; keep videos short so the repo stays small).
-2. On share.streamlit.io, create an app from the repo with `app.py` as the main file.
-3. Optional: add Telegram test-group secrets (see `.streamlit/secrets.toml.example`).
+---
 
-`packages.txt` installs the system libraries OpenCV needs on Streamlit Cloud.
+## Model Performance Summary
 
-## Colours
+*(Update with values from `results/metrics.json`)*
 
-Blue `#1A478F`, teal `#009FA0` and yellow `#FDD301` are taken from the official UMPSA logo file (`assets/umpsa_logo.png`).
+| Metric | Value |
+| :--- | :--- |
+| **mAP@0.50** | `[0.XX]` |
+| **mAP@0.50:0.95** | `[0.XX]` |
+| **Precision** | `[0.XX]` |
+| **Recall** | `[0.XX]` |
 
-## Credits
+---
 
-- D-Fire dataset: https://github.com/gaiasd/DFireDataset (cite the authors' paper)
-- Ultralytics YOLO26: https://docs.ultralytics.com
-- Map data © OpenStreetMap contributors
+## Project Team — Group `[Group Name]`
+
+**Course:** BSD3513 Introduction to Artificial Intelligence (Semester I 2026/2027)  
+**Faculty:** Pusat Sains Matematik, Universiti Malaysia Pahang Al-Sultan Abdullah (UMPSA)
+
+| Name | Matric Number | Role |
+| :--- | :--- | :--- |
+| `[Member 1 Name]` | `[Matric ID]` | `[e.g., Model Training & Evaluation]` |
+| `[Member 2 Name]` | `[Matric ID]` | `[e.g., Campus Graph & Routing Logic]` |
+| `[Member 3 Name]` | `[Matric ID]` | `[e.g., Streamlit UI & Cloud Deployment]` |
+| `[Member 4 Name]` | `[Matric ID]` | `[e.g., Testing & Technical Report]` |
