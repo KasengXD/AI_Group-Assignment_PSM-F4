@@ -12,6 +12,7 @@ def init_state() -> None:
     ss.setdefault("incident", None)   # dict, see new_incident()
     ss.setdefault("log", [])          # list of {"time", "camera", "event"}
     ss.setdefault("message_sent", False)
+    ss.setdefault("clip_ended", False)  # last clip finished without an alert
 
 
 def now() -> str:
@@ -50,3 +51,4 @@ def reset_demo() -> None:
     st.session_state.incident = None
     st.session_state.log = []
     st.session_state.message_sent = False
+    st.session_state.clip_ended = False

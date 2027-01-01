@@ -13,31 +13,23 @@
 
 ## Key Features
 
-- **Campus Watch (`Security → Campus Watch`):** Monitors campus CCTV feeds (such as `CAM-05 · KK1 / KK3 / Payung Putih`) using a custom-trained YOLO model (`models/best.pt`) to localize `fire` and `smoke` instances with real-time bounding boxes and confidence scores.
-- **Temporal False-Alarm Filtering:** Provides interactive simulation controls to suppress transient false positives before triggering an emergency dispatch:
-  - **Camera feed to play:** Switch between monitored campus camera streams
+ASAPWatch is one scrolling page made of six full-screen sections. Scroll to move to the next section, or use the icon strip on the left.
+
+- **Watch:** Plays a simulated campus CCTV feed (such as `CAM-05 · KK1 / KK3 / Payung Putih`) and uses a custom-trained YOLO model (`models/best.pt`) to find `fire` and `smoke`. An operator then confirms the fire or marks a false alarm. **Alert settings** holds the false-alarm controls:
   - **Alert threshold:** Minimum detection confidence required (default: `0.50`)
-  - **Frames in a row for an alert:** Consecutive positive frames needed to confirm an incident (default: `5`)
-  - **Process every Nth frame:** Frame-sampling interval for real-time inference speed (default: `4`)
-- **Interactive Campus Map & Emergency Routing:** Built over UMPSA's pedestrian footpath network using Leaflet/Folium with live status indicators and automated pathfinding:
-  - **Green markers:** Camera normal
-  - **Red markers:** Active fire/smoke alert
-  - **Blue flags:** Campus assembly points
-  - **Dark blue shields:** Campus security posts
-  - **Grey lines:** Pedestrian walking paths
-  - **Orange line:** Shortest security patrol dispatch route to the triggered camera
-  - **Blue dashed line:** Safest pedestrian evacuation route to the nearest assembly point
-- **Custom Media Inference (`AI model → Detect`):** Upload standalone images or video clips for on-demand fire and smoke detection.
-- **Evaluation Dashboard (`AI model → Model Performance`):** Visualizes validation metrics (`results/metrics.json`), training loss/mAP curves, confusion matrices, and Precision-Recall / F1 curves.
-- **Project Overview (`Project → About`):** Summarizes system background, campus deployment scope, and project objectives.
+  - **Frames in a row for an alert:** Consecutive positive frames needed to raise an alert (default: `5`)
+  - **Check every Nth frame:** Frame-sampling interval for speed (default: `4`)
+- **Map:** Interactive Leaflet/Folium campus map with cameras, assembly points and security posts. After a fire is confirmed it draws the shortest security patrol route (orange) and the evacuation route (blue dashed), found with Dijkstra's algorithm on UMPSA's pedestrian paths while avoiding the fire area. Hold `Ctrl` while scrolling to zoom.
+- **Respond:** Emergency numbers, a ready-to-send evacuation message (Telegram test group, or simulated) and the alert log.
+- **Detect:** Upload an image or a short video, or use a sample, to test the model.
+- **Results:** Test metrics (`results/metrics.json`) and every chart in `results/plots/`, each with its purpose and meaning.
+- **About:** Project background, how it works, limitations and setup status.
 
 ---
 
 ## Interface Preview
 
-> *Create a `screenshots/` folder in this repository and upload your interface screenshots using the filenames below.*
-
-| Campus Watch & Emergency Routing | Model Performance Dashboard |
+| Watch: an alert waiting for the operator | Results: how well the model works |
 | :---: | :---: |
 | ![Campus Watch Dashboard](screenshots/campus_watch.png) | ![Model Performance](screenshots/model_performance.png) |
 
@@ -47,25 +39,29 @@
 
 ```text
 umpsa-safety-watch/
-├── app.py                        # Main Streamlit entry point & sidebar navigation
+├── app.py                        # Main Streamlit entry point: one page, six sections
 ├── requirements.txt              # Python package dependencies
 ├── packages.txt                  # System-level packages for cloud deployment
 ├── .streamlit/
-│   ├── config.toml               # Streamlit theme and server settings
+│   ├── config.toml               # Streamlit theme, font and server settings
 │   └── secrets.toml.example      # Template for alert/API credentials
 ├── app_pages/
-│   ├── campus_watch.py           # Live/simulated CCTV monitor & interactive campus map
-│   ├── detect.py                 # Custom image & video upload inference page
-│   ├── performance.py            # Validation metrics & evaluation plots viewer
-│   └── home.py                   # Project overview ("About") page
+│   ├── watch.py                  # Section 1: simulated CCTV, AI alert, operator decision
+│   ├── campus_map.py             # Section 2: campus map and routes
+│   ├── respond.py                # Section 3: who to call, evacuation message, alert log
+│   ├── detect.py                 # Section 4: test the model on an image or video
+│   ├── results.py                # Section 5: test metrics and explained charts
+│   └── about.py                  # Section 6: project overview
 ├── core/
+│   ├── charts.py                 # What each results chart means
 │   ├── config.py                 # Camera coordinates, thresholds, and campus constants
 │   ├── detector.py               # YOLO model loader and frame inference engine
 │   ├── maps.py                   # Leaflet/Folium campus map & marker rendering
+│   ├── nav.py                    # Icon strip and scrolling between sections
 │   ├── notify.py                 # Emergency alert notification handler
-│   ├── routing.py                # Campus graph pathfinding (security patrol & evacuation)
+│   ├── routing.py                # Shortest routes (security patrol & evacuation)
 │   ├── state.py                  # Streamlit session state management
-│   └── theme.py                  # Custom UI styling and branding assets
+│   └── theme.py                  # Colours and styling
 ├── models/
 │   └── best.pt                   # Trained YOLO fire & smoke detection weights
 ├── scripts/
