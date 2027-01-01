@@ -1,4 +1,4 @@
-"""Folium maps for the Campus Watch page."""
+"""Folium map for the Map section."""
 from __future__ import annotations
 
 import folium
@@ -18,70 +18,44 @@ GOOGLE_HYBRID = "https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}"
 PATROL_COLOUR = "#E65100"   # orange
 
 
-class Legend(MacroElement):
-    """Box in the corner of the map that explains the markers and lines.
+class MapControls(MacroElement):
+    """Lets the page scroll over the map, and adds a button back to the first view.
 
-    Added as a Leaflet control because streamlit-folium only draws map
-    elements, not extra HTML placed on the page around the map.
+    Scrolling moves the page to the next section, so the mouse wheel zooms the
+    map only while Ctrl (or Cmd) is held.
     """
     _template = Template("""
         {% macro script(this, kwargs) %}
-            var {{ this.get_name() }} = L.control({position: "bottomright"});
-            {{ this.get_name() }}.onAdd = function () {
-                var div = L.DomUtil.create("div", "map-legend");
-                div.style.cssText = "background:#FFFFFF;color:#0F1E3D;padding:8px 12px;" +
-                    "border-radius:8px;box-shadow:0 1px 5px rgba(0,0,0,0.4);" +
-                    "font:12px/1.7 sans-serif;";
-                div.innerHTML = {{ this.html|tojson }};
-                L.DomEvent.disableClickPropagation(div);
-                return div;
-            };
-            {{ this.get_name() }}.addTo({{ this._parent.get_name() }});
+            (function (map) {
+                var last = 0;
+                map.getContainer().addEventListener("wheel", function (e) {
+                    if (!e.ctrlKey && !e.metaKey) return;
+                    e.preventDefault();
+                    if (Date.now() - last < 200) return;
+                    last = Date.now();
+                    map.setZoomAround(map.mouseEventToContainerPoint(e), map.getZoom() + (e.deltaY < 0 ? 1 : -1));
+                }, {passive: false});
+                map.whenReady(function () {
+                    var centre = map.getCenter(), zoom = map.getZoom();
+                    var home = L.control({position: "topleft"});
+                    home.onAdd = function () {
+                        var box = L.DomUtil.create("div", "leaflet-bar");
+                        box.innerHTML = '<a href="#" role="button" title="Back to the first view" ' +
+                            'aria-label="Back to the first view" style="font-size:20px">&#8982;</a>';
+                        L.DomEvent.disableClickPropagation(box);
+                        box.firstChild.onclick = function (e) { e.preventDefault(); map.setView(centre, zoom); };
+                        return box;
+                    };
+                    home.addTo(map);
+                });
+            })({{ this._parent.get_name() }});
         {% endmacro %}
     """)
-
-    def __init__(self, status: str | None, has_paths: bool):
-        super().__init__()
-        self._name = "Legend"
-
-        def dot(colour: str) -> str:
-            return (f"width:12px;height:12px;border-radius:50%;background:{colour};"
-                    "margin:0 7px;")
-
-        def line(colour: str, style: str = "solid", width: int = 4) -> str:
-            return f"width:26px;height:0;border-top:{width}px {style} {colour};"
-
-        def pin(colour: str) -> str:
-            return (f"width:12px;height:12px;border-radius:50% 50% 50% 0;background:{colour};"
-                    "transform:rotate(-45deg);margin:0 7px;")
-
-        rows = [(dot(COLORS["green"]), "Camera: normal")]
-        if status in ("pending", "confirmed"):
-            rows.append((dot(COLORS["red"]), "Camera: fire alert"))
-        elif status == "false":
-            rows.append((dot(COLORS["grey"]), "Camera: false alarm"))
-        rows += [(pin("#38AADD"), "Assembly point (flag)"),
-                 (pin("#00649F"), "Security post (shield)")]
-        if has_paths:
-            rows.append((line(COLORS["grey"], width=2), "Walking path"))
-        if status == "confirmed":
-            rows += [
-                (line(PATROL_COLOUR), "Patrol route: security to the fire"),
-                (line(COLORS["blue"], "dashed"), "Evacuation route: to the assembly point"),
-                (f"width:12px;height:12px;box-sizing:border-box;border-radius:50%;"
-                 f"border:2px solid {COLORS['red']};background:rgba(198,40,40,0.18);margin:0 7px;",
-                 f"Fire area to avoid ({FIRE_RADIUS_M} m)"),
-            ]
-        # <details> lets the user click the title to fold the legend away
-        self.html = ('<details open><summary style="cursor:pointer;font-weight:bold;">'
-                     "Legend</summary>") + "".join(
-            '<div style="display:flex;align-items:center;gap:8px;">'
-            f'<span style="flex:none;{style}"></span>{label}</div>' for style, label in rows) + "</details>"
 
 
 def _base_map(zoom: int) -> folium.Map:
     m = folium.Map(location=CAMPUS_CENTRE, zoom_start=zoom, tiles=None,
-                   control_scale=True, max_zoom=20)
+                   control_scale=True, max_zoom=20, scrollWheelZoom=False)
     # Only one base map may have show=True, otherwise they stack on each other.
     folium.TileLayer(GOOGLE_ROAD, attr="Map data © Google", name="Google Maps",
                      max_zoom=20, show=True).add_to(m)
@@ -105,8 +79,8 @@ def campus_map(alert_camera_id: str | None, status: str | None,
 
     for cam in CAMERAS:
         is_alert = cam["id"] == alert_camera_id and status in ("pending", "confirmed")
-        colour = COLORS["red"] if is_alert else (
-            COLORS["grey"] if cam["id"] == alert_camera_id and status == "false" else COLORS["green"])
+        colour = COLORS["map_red"] if is_alert else (
+            COLORS["map_grey"] if cam["id"] == alert_camera_id and status == "false" else COLORS["map_green"])
         folium.CircleMarker(
             cam["pos"], radius=11 if is_alert else 8, color="#FFFFFF", weight=3,
             fill=True, fill_color=colour, fill_opacity=1,
@@ -127,7 +101,7 @@ def campus_map(alert_camera_id: str | None, status: str | None,
 
     if alert_camera_id and status == "confirmed":
         cam = next(c for c in CAMERAS if c["id"] == alert_camera_id)
-        folium.Circle(cam["pos"], radius=FIRE_RADIUS_M, color=COLORS["red"],
+        folium.Circle(cam["pos"], radius=FIRE_RADIUS_M, color=COLORS["map_red"],
                       fill=True, fill_opacity=0.18, tooltip="Blocked fire area").add_to(m)
         if patrol:
             folium.PolyLine(patrol["coords"], color=PATROL_COLOUR, weight=6,
@@ -145,6 +119,6 @@ def campus_map(alert_camera_id: str | None, status: str | None,
         lats, lons = [p[0] for p in points], [p[1] for p in points]
         m.fit_bounds([(min(lats), min(lons)), (max(lats), max(lons))],
                      padding=(40, 40), max_zoom=18)
-    Legend(status, has_paths=bool(paths)).add_to(m)
     folium.LayerControl(collapsed=True).add_to(m)
+    MapControls().add_to(m)
     return m

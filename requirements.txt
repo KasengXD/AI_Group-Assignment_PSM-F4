@@ -1,7 +1,6 @@
-streamlit>=1.50
+streamlit>=1.69,<2
 ultralytics>=8.4
 opencv-python-headless>=4.9
-streamlit-folium>=0.24
 folium>=0.17,<1.1
 networkx>=3.2
 numpy
