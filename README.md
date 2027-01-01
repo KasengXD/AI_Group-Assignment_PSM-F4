@@ -19,7 +19,7 @@
   - **Alert threshold:** Minimum detection confidence required (default: `0.50`)
   - **Frames in a row for an alert:** Consecutive positive frames needed to confirm an incident (default: `5`)
   - **Process every Nth frame:** Frame-sampling interval for real-time inference speed (default: `4`)
-- **Interactive Campus Map & Emergency Routing:** Built over UMPSA's pedestrian footpath network using Leaflet/Folium with live status indicators and automated pathfinding:
+- **Interactive Campus Map & Emergency Routing:** Built over UMPSA's pedestrian footpath network using Leaflet/Folium with live status indicators and shortest-route search (Dijkstra's algorithm):
   - **Green markers:** Camera normal
   - **Red markers:** Active fire/smoke alert
   - **Blue flags:** Campus assembly points

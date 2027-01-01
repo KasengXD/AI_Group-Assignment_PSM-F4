@@ -10,7 +10,6 @@ import math
 from pathlib import Path
 
 import networkx as nx
-import numpy as np
 
 
 def haversine_m(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
@@ -85,20 +84,64 @@ def walking_paths(G: nx.Graph) -> list[list[tuple[float, float]]]:
     return lines
 
 
+def _edge_line(G: nx.Graph, u, v) -> list[tuple[float, float]]:
+    """All points of the path between u and v, starting at u."""
+    return [(G.nodes[u]["y"], G.nodes[u]["x"])] + _edge_points(G, u, v)
+
+
+def _line_length(pts: list[tuple[float, float]]) -> float:
+    return sum(haversine_m(*a, *b) for a, b in zip(pts, pts[1:]))
+
+
+def _nearest_on_line(pts: list[tuple[float, float]], lat: float, lon: float):
+    """Closest spot to (lat, lon) on a line: (metres away, piece index, (lat, lon))."""
+    kx = 111_320 * math.cos(math.radians(lat))
+    best = (float("inf"), 0, pts[0])
+    for i, ((y1, x1), (y2, x2)) in enumerate(zip(pts, pts[1:])):
+        ax, ay = (x1 - lon) * kx, (y1 - lat) * 111_320
+        dx, dy = (x2 - x1) * kx, (y2 - y1) * 111_320
+        size = dx * dx + dy * dy
+        t = 0.0 if size == 0 else min(1.0, max(0.0, -(ax * dx + ay * dy) / size))
+        gap = math.hypot(ax + t * dx, ay + t * dy)
+        if gap < best[0]:
+            best = (gap, i, (y1 + t * (y2 - y1), x1 + t * (x2 - x1)))
+    return best
+
+
+def nearest_path(G: nx.Graph, lat: float, lon: float):
+    """The path closest to a point: (metres away, u, v, piece index, (lat, lon))."""
+    best = None
+    for u, v in G.edges:
+        gap, i, spot = _nearest_on_line(_edge_line(G, u, v), lat, lon)
+        if best is None or gap < best[0]:
+            best = (gap, u, v, i, spot)
+    return best
+
+
 def snap_distance_m(G: nx.Graph, lat: float, lon: float) -> float:
-    """How far a point is from the nearest path junction (to check coverage)."""
-    n = nearest_node(G, lat, lon)
-    return haversine_m(lat, lon, G.nodes[n]["y"], G.nodes[n]["x"])
+    """How far a point is from the nearest path (to check coverage)."""
+    return nearest_path(G, lat, lon)[0]
 
 
-def nearest_node(G: nx.Graph, lat: float, lon: float):
-    nodes = list(G.nodes)
-    ys = np.array([G.nodes[n]["y"] for n in nodes])
-    xs = np.array([G.nodes[n]["x"] for n in nodes])
-    # equirectangular approximation is plenty for a campus-sized area
-    dy = (ys - lat) * 111_320
-    dx = (xs - lon) * 111_320 * math.cos(math.radians(lat))
-    return nodes[int(np.argmin(dx * dx + dy * dy))]
+def add_place(G: nx.Graph, name, lat: float, lon: float):
+    """Add a place to G and join it to the closest spot on the closest path.
+
+    Joining to the closest *junction* instead can pick one on the other side
+    of a road, which sends people across the road and back again.
+    """
+    _, u, v, i, spot = nearest_path(G, lat, lon)
+    line = _edge_line(G, u, v)
+    old = G[u][v]["length"]
+    join = (name, "join")
+    first, second = line[: i + 1] + [spot], [spot] + line[i + 1:]
+    total = _line_length(line) or 1.0
+    G.add_node(join, y=spot[0], x=spot[1])
+    G.remove_edge(u, v)
+    G.add_edge(u, join, length=old * _line_length(first) / total, geom=first, geom_from=u)
+    G.add_edge(join, v, length=old * _line_length(second) / total, geom=second, geom_from=join)
+    G.add_node(name, y=lat, x=lon)
+    G.add_edge(name, join, length=haversine_m(lat, lon, *spot), geom=None, geom_from=name)
+    return name
 
 
 def _heuristic(G: nx.Graph):
@@ -107,62 +150,78 @@ def _heuristic(G: nx.Graph):
     return h
 
 
+def _metres_inside(pts: list[tuple[float, float]], lat: float, lon: float,
+                   radius_m: float, step_m: float = 2.0) -> float:
+    """How many metres of a line lie within radius_m of a point."""
+    inside = 0.0
+    for (y1, x1), (y2, x2) in zip(pts, pts[1:]):
+        size = haversine_m(y1, x1, y2, x2)
+        n = max(1, math.ceil(size / step_m))
+        hits = sum(haversine_m(lat, lon, y1 + (y2 - y1) * (k + 0.5) / n,
+                               x1 + (x2 - x1) * (k + 0.5) / n) < radius_m for k in range(n))
+        inside += size * hits / n
+    return inside
+
+
 def avoid_area(G: nx.Graph, lat: float, lon: float, radius_m: float,
-               penalty: float = 25.0) -> tuple[nx.Graph, int]:
-    """Copy of G where every path touching the fire area costs `penalty` times
-    its length (edge attribute "cost").
+               penalty: float = 25.0) -> nx.Graph:
+    """Copy of G where every metre walked inside the fire area costs `penalty`
+    metres (edge attribute "cost").
 
     Paths are made very expensive rather than removed, so people who start
     inside the fire area can still leave by the shortest way out, but a route
     never goes back through the fire to save a few metres.
     """
     H = G.copy()
-    inside = {n for n, d in H.nodes(data=True)
-              if haversine_m(lat, lon, d["y"], d["x"]) < radius_m}
     for u, v, d in H.edges(data=True):
-        d["cost"] = d["length"] * (penalty if (u in inside or v in inside) else 1.0)
-    return H, len(inside)
+        inside = min(d["length"], _metres_inside(_edge_line(H, u, v), lat, lon, radius_m))
+        d["cost"] = d["length"] + inside * (penalty - 1)
+    return H
+
+
+def _search(G: nx.Graph, s, t, method: str, weight: str) -> dict | None:
+    try:
+        if method == "astar":
+            # straight-line distance never overestimates length or cost, so A* stays optimal
+            path = nx.astar_path(G, s, t, heuristic=_heuristic(G), weight=weight)
+        else:
+            path = nx.dijkstra_path(G, s, t, weight=weight)
+    except (nx.NetworkXNoPath, nx.NodeNotFound):
+        return None
+    return {"coords": path_coords(G, path), "length_m": nx.path_weight(G, path, weight="length"),
+            "cost": nx.path_weight(G, path, weight=weight), "nodes_in_path": len(path),
+            "path": path}
 
 
 def shortest_route(G: nx.Graph, start: tuple[float, float], goal: tuple[float, float],
-                   method: str = "astar", weight: str = "length") -> dict | None:
-    """A* (default) or Dijkstra between two (lat, lon) points.
+                   method: str = "dijkstra") -> dict | None:
+    """Shortest walking route between two (lat, lon) points.
 
-    `weight` is what the search minimises ("length", or "cost" after
-    avoid_area). The returned length_m is always the real distance in metres.
-    Returns {"coords", "length_m", "nodes_in_path"} or None if no path exists.
+    Dijkstra's algorithm by default; "astar" gives the same distance and only
+    looks at fewer junctions on the way. length_m is the full walk in metres,
+    from point to point. Returns None if no route exists.
     """
-    s = nearest_node(G, *start)
-    t = nearest_node(G, *goal)
-    try:
-        if method == "dijkstra":
-            path = nx.dijkstra_path(G, s, t, weight=weight)
-        else:
-            # straight-line distance never overestimates length or cost, so A* stays optimal
-            path = nx.astar_path(G, s, t, heuristic=_heuristic(G), weight=weight)
-    except (nx.NetworkXNoPath, nx.NodeNotFound):
-        return None
-    length = nx.path_weight(G, path, weight="length")
-    coords = [start] + path_coords(G, path) + [goal]
-    return {"coords": coords, "length_m": length, "nodes_in_path": len(path), "path": path}
+    H = G.copy()
+    add_place(H, "start", *start)
+    add_place(H, "goal", *goal)
+    return _search(H, "start", "goal", method, "length")
 
 
 def evacuation_route(G: nx.Graph, fire: tuple[float, float], assembly_points: dict,
-                     fire_radius_m: float) -> dict | None:
+                     fire_radius_m: float, method: str = "dijkstra") -> dict | None:
     """Safest-shortest route from the fire to the best reachable assembly point:
     leave the fire area by the quickest way, then never pass through it again."""
-    H, n_inside = avoid_area(G, fire[0], fire[1], fire_radius_m)
-    best, best_cost = None, float("inf")
+    H = G.copy()
+    add_place(H, "fire", *fire)
     for name, point in assembly_points.items():
-        r = shortest_route(H, fire, point, weight="cost")
-        if r is None:
-            continue
-        cost = nx.path_weight(H, r["path"], weight="cost")
-        if cost < best_cost:
-            best, best_cost = {**r, "assembly_point": name}, cost
-    if best:
-        best["nodes_in_fire_area"] = n_inside
-    return best
+        add_place(H, name, *point)
+    H = avoid_area(H, fire[0], fire[1], fire_radius_m)
+    routes = []
+    for name in assembly_points:
+        r = _search(H, "fire", name, method, "cost")
+        if r:
+            routes.append({**r, "assembly_point": name})
+    return min(routes, key=lambda r: r["cost"], default=None)
 
 
 def straight_line(start: tuple[float, float], goal: tuple[float, float]) -> dict:

@@ -160,7 +160,8 @@ with mid:
         if p.get("straight_line") or e.get("straight_line"):
             st.caption("Straight lines shown because the walking paths file is missing.")
         else:
-            st.caption("Routes found with A* search along OpenStreetMap walking paths. "
+            st.caption("Shortest routes found with Dijkstra's algorithm along "
+                       "OpenStreetMap walking paths. "
                        f"Paths within {C.FIRE_RADIUS_M} m of the fire are avoided "
                        "for evacuation. Routes are indicative only.")
 

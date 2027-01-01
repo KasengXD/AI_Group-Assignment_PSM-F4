@@ -35,7 +35,7 @@ security team respond.
         ("2 · Filter", f"An alert is raised only if fire or smoke stays above {C.CONF_THRESHOLD:.2f} "
                        f"confidence for {C.ALERT_FRAMES} processed frames in a row, which cuts false alarms."),
         ("3 · Confirm", "A security officer checks the feed and confirms the fire or marks a false alarm."),
-        ("4 · Respond", "The console shows a patrol route, an evacuation route (A* search on "
+        ("4 · Respond", "The console shows a patrol route, an evacuation route (Dijkstra search on "
                         "OpenStreetMap paths), who to call, and a ready-to-send evacuation message."),
     ]
     cols = st.columns(2)
