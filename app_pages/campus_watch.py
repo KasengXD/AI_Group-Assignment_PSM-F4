@@ -145,9 +145,6 @@ with mid:
                    paths=get_paths())
     st_folium(m, height=500, use_container_width=True, returned_objects=[],
               key="campus_map")
-    st.caption("Green: camera normal · Red: alert · Blue flags: assembly points · "
-               "Dark blue shields: security posts · Grey lines: walking paths · "
-               "Orange line: patrol route · Blue dashed line: evacuation route")
     if get_graph() is None:
         st.info("Walking paths not added yet, so routes are straight lines. Run "
                 "`python scripts/build_campus_graph.py` once to add data/umpsa_walk.graphml.")
