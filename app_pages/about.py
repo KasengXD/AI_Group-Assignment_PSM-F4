@@ -2,6 +2,7 @@
 import streamlit as st
 
 from core import config as C
+from core.detector import camera_files
 from core.theme import DISCLAIMER, words
 
 STEPS = [
@@ -14,10 +15,10 @@ STEPS = [
 
 
 def setup_checks() -> list[tuple[str, bool]]:
-    videos = [p for p in C.DEMO_VIDEO_DIR.glob("*.mp4") if p.stat().st_size > 1024]
+    ready = sum(bool(camera_files(c["id"])) for c in C.CAMERAS)
     return [
         ("Trained model (models/best.pt)", C.MODEL_PATH.exists()),
-        (f"Camera videos ({len(videos)} of {len(C.CAMERAS)} working)", len(videos) >= len(C.CAMERAS)),
+        (f"Camera videos or pictures ({ready} of {len(C.CAMERAS)} cameras)", ready == len(C.CAMERAS)),
         ("Campus walking paths (data/umpsa_walk.graphml)", C.GRAPH_PATH.exists()),
         ("Test results (results/metrics.json)", (C.RESULTS_DIR / "metrics.json").exists()),
         ("Coordinates checked (core/config.py)", C.COORDS_VERIFIED),

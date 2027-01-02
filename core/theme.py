@@ -69,10 +69,10 @@ a.sw-next span {{ font-size: 22px; }}
 /* ---- Watch */
 .st-key-sec_watch [data-testid="stWidgetLabel"] p, .st-key-sec_watch [data-testid="stCaptionContainer"] p {{ color: #FFFFFF; }}
 .st-key-sec_watch [data-testid="stCaptionContainer"] {{ opacity: 1; }}
-.st-key-camera button {{ background: transparent !important; color: #FFFFFF !important; border: 1px solid rgba(255,255,255,.5) !important; min-height: 42px; }}
-.st-key-camera button[aria-checked="true"] {{ background: #FFFFFF !important; color: {COLORS['navy']} !important; border-color: #FFFFFF !important; }}
-.st-key-camera button p {{ font-weight: 600; color: inherit !important; }}
-.st-key-camera button:disabled:not([aria-checked="true"]), .st-key-watch_buttons button:disabled {{ opacity: .6; color: #FFFFFF !important; }}
+.st-key-camera button, [class*="st-key-source_"] button {{ background: transparent !important; color: #FFFFFF !important; border: 1px solid rgba(255,255,255,.5) !important; min-height: 42px; }}
+.st-key-camera button[aria-checked="true"], [class*="st-key-source_"] button[aria-checked="true"] {{ background: #FFFFFF !important; color: {COLORS['navy']} !important; border-color: #FFFFFF !important; }}
+.st-key-camera button p, [class*="st-key-source_"] button p {{ font-weight: 600; color: inherit !important; }}
+.st-key-camera button:disabled:not([aria-checked="true"]), .st-key-watch_buttons button:disabled, [class*="st-key-source_"] button:disabled:not([aria-checked="true"]) {{ opacity: .6; color: #FFFFFF !important; }}
 .st-key-watch_buttons button:disabled * {{ color: #FFFFFF !important; }}
 .st-key-watch_buttons button {{ min-height: 46px; padding: 0 20px; background: transparent; color: #FFFFFF; border: 2px solid rgba(255,255,255,.6); }}
 .st-key-watch_buttons button:hover {{ border-color: #FFFFFF; color: #FFFFFF; }}
