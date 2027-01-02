@@ -139,7 +139,6 @@ a.sw-next span {{ font-size: 22px; }}
 /* ---- About */
 .sw-steps {{ list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 20px 28px; }}
 .sw-steps li {{ border-top: 2px solid {COLORS['yellow']}; padding-top: 12px; margin: 0; }}
-.st-key-setup_status button {{ min-height: 46px; }}
 
 /* ---- phones and narrow windows */
 @media (max-width: 860px) {{
