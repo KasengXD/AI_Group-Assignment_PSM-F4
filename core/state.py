@@ -29,7 +29,7 @@ def log_frame() -> pd.DataFrame:
 
 
 def new_incident(camera: dict, fire: float, smoke: float, frame_idx: int, snapshot,
-                 frames_needed: int, history: list[dict]) -> None:
+                 frames_needed: int, history: list[dict], picture: bool = False) -> None:
     st.session_state.incident = {
         "camera_id": camera["id"],
         "camera_name": camera["name"],
@@ -38,6 +38,7 @@ def new_incident(camera: dict, fire: float, smoke: float, frame_idx: int, snapsh
         "smoke": smoke,
         "frame": frame_idx,
         "frames_needed": frames_needed,
+        "picture": picture,        # started from a still picture, not a video
         "history": list(history),
         "snapshot": snapshot,      # RGB numpy array
         "status": "pending",       # pending -> confirmed | false

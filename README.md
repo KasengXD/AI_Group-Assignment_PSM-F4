@@ -15,7 +15,7 @@
 
 ASAPWatch is one scrolling page made of six full-screen sections. Scroll to move to the next section, or use the icon strip on the left.
 
-- **Watch:** Plays a simulated campus CCTV feed (such as `CAM-05 · KK1 / KK3 / Payung Putih`) and uses a custom-trained YOLO model (`models/best.pt`) to find `fire` and `smoke`. An operator then confirms the fire or marks a false alarm. **Alert settings** holds the false-alarm controls:
+- **Watch:** Starts a simulation from a **video** or a still **picture** on a simulated campus camera (such as `CAM-05 · KK1 / KK3 / Payung Putih`) and uses a custom-trained YOLO model (`models/best.pt`) to find `fire` and `smoke`. An operator then confirms the fire or marks a false alarm. **Alert settings** holds the false-alarm controls:
   - **Alert threshold:** Minimum detection confidence required (default: `0.50`)
   - **Frames in a row for an alert:** Consecutive positive frames needed to raise an alert (default: `5`)
   - **Check every Nth frame:** Frame-sampling interval for speed (default: `4`)
@@ -71,10 +71,29 @@ umpsa-safety-watch/
 ├── results/
 │   ├── metrics.json              # Saved validation performance metrics
 │   └── plots/                    # Confusion matrices, PR/F1 curves, validation batches
-├── demo_images/                  # Sample images for inference testing
-├── demo_videos/                  # Sample surveillance footage (cam05.mp4)
+├── demo_images/                  # Camera pictures (cam01.jpg ...) and sample images
+├── demo_videos/                  # Camera videos (cam01.mp4 ...)
 └── assets/                       # ASAPWatch and UMPSA logos
 ```
+
+---
+
+## Adding Your Own Videos and Pictures
+
+Name each file after its camera and upload it to the matching folder on GitHub (**Add file > Upload files**). No code change is needed.
+
+| Camera | Video in `demo_videos/` | Picture in `demo_images/` |
+| :--- | :--- | :--- |
+| CAM-01 | `cam01.mp4` | `cam01.jpg` |
+| CAM-02 | `cam02.mp4` | `cam02.jpg` |
+| CAM-03 | `cam03.mp4` | `cam03.jpg` |
+| CAM-04 | `cam04.mp4` | `cam04.jpg` |
+| CAM-05 | `cam05.mp4` | `cam05.jpg` |
+
+- Videos can be `.mp4`, `.mov`, `.avi` or `.mkv`. Pictures can be `.jpg`, `.jpeg`, `.png` or `.webp`. The name must include the file ending.
+- For more than one per camera, add a number: `cam01_2.jpg`, `cam01_3.jpg`.
+- GitHub's upload page accepts files up to 25 MB. Clips of 10 to 30 seconds work best.
+- A video needs several frames in a row above the threshold to raise an alert. A picture is checked once, so one score above the threshold is enough.
 
 ---
 

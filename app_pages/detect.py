@@ -6,32 +6,12 @@ import pandas as pd
 import streamlit as st
 
 from core import config as C
-from core.detector import (AlertRule, decode_image, detect_frame, iter_video, load_model,
-                           max_conf, model_available)
+from core.detector import (IMAGES, VIDEOS, AlertRule, detect_frame, iter_video, load_model,
+                           max_conf, model_available, read_image, sample_files)
 from core.nav import next_link
 from core.theme import COLORS, words
 
-IMAGES = (".jpg", ".jpeg", ".png", ".webp")
-VIDEOS = (".mp4", ".mov", ".avi", ".mkv")
 UPLOAD = "Upload my own"
-
-
-def sample_files(folder: Path, exts: tuple[str, ...]) -> list[Path]:
-    if not folder.exists():
-        return []
-    # very small files are broken copies
-    return sorted(p for p in folder.rglob("*") if p.suffix.lower() in exts and p.stat().st_size > 1024)
-
-
-@st.cache_data(show_spinner=False, max_entries=8)
-def read_image(data: bytes):
-    """Image as BGR, made smaller if it is a large phone photo."""
-    import cv2
-    img = decode_image(data)
-    if img is not None and max(img.shape[:2]) > 1600:
-        scale = 1600 / max(img.shape[:2])
-        img = cv2.resize(img, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
-    return img
 
 
 @st.cache_data(show_spinner="Checking the picture…", max_entries=16)

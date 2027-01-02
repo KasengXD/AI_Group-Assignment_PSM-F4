@@ -97,25 +97,26 @@ ASSEMBLY_POINTS = {
     "A5 Open space in front of Blok Z": LOCATIONS["blok_z_front"],
 }
 
-# Each simulated camera plays one demo video.
+# Each simulated camera plays the files named after it. For CAM-01 these are
+# demo_videos/cam01.mp4 (video) and demo_images/cam01.jpg (picture). Nothing to
+# set here: add the file and it appears in the Watch section.
 # "assembly" = list of open areas people near this camera may go to; the app
 #              picks the safest-shortest one (empty list = choose among all).
 # "colleges" = residential colleges it covers, for the college office number.
 CAMERAS = [
     {"id": "CAM-01", "name": "KSU", "pos": LOCATIONS["sports_centre"],
-     "video": "cam01.mp4", "assembly": ["A1 Open space in front of the library"],
+     "assembly": ["A1 Open space in front of the library"],
      "colleges": []},
     {"id": "CAM-02", "name": "FIST", "pos": LOCATIONS["fim"],
-     "video": "cam02.mp4", "assembly": ["A1 Open space in front of the library"],
+     "assembly": ["A1 Open space in front of the library"],
      "colleges": []},
     {"id": "CAM-03", "name": "Blok X / Y", "pos": LOCATIONS["blok_xy"],
-     "video": "cam03.mp4", "assembly": ["A5 Open space in front of Blok Z"],
+     "assembly": ["A5 Open space in front of Blok Z"],
      "colleges": []},
     {"id": "CAM-04", "name": "KK2 / KK4", "pos": LOCATIONS["kk2_kk4_between"],
-     "video": "cam04.mp4", "assembly": ["A4 Big field beside Kolej Kediaman 2"],
+     "assembly": ["A4 Big field beside Kolej Kediaman 2"],
      "colleges": ["KK2", "KK4"]},
     {"id": "CAM-05", "name": "KK1 / KK3 / Payung Putih", "pos": LOCATIONS["payung_putih"],
-     "video": "cam05.mp4",
      "assembly": ["A2 Front of Kolej Kediaman 1", "A3 Front of Kolej Kediaman 3"],
      "colleges": ["KK1", "KK3"]},
 ]
