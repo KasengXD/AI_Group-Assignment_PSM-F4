@@ -2,7 +2,6 @@
 import streamlit as st
 
 from core import config as C
-from core.detector import camera_files
 from core.theme import DISCLAIMER, words
 
 STEPS = [
@@ -12,18 +11,6 @@ STEPS = [
     ("Confirm", "A security officer checks the picture, then confirms the fire or marks a false alarm."),
     ("Respond", "The app shows both routes, who to call and a ready-to-send evacuation message."),
 ]
-
-
-def setup_checks() -> list[tuple[str, bool]]:
-    ready = sum(bool(camera_files(c["id"])) for c in C.CAMERAS)
-    return [
-        ("Trained model (models/best.pt)", C.MODEL_PATH.exists()),
-        (f"Camera videos or pictures ({ready} of {len(C.CAMERAS)} cameras)", ready == len(C.CAMERAS)),
-        ("Campus walking paths (data/umpsa_walk.graphml)", C.GRAPH_PATH.exists()),
-        ("Test results (results/metrics.json)", (C.RESULTS_DIR / "metrics.json").exists()),
-        ("Coordinates checked (core/config.py)", C.COORDS_VERIFIED),
-        ("UMPSA logo (assets/umpsa_logo.png)", C.LOGO_PATH.exists()),
-    ]
 
 
 def render() -> None:
@@ -38,10 +25,5 @@ def render() -> None:
               "Camera feeds are simulated. Routes are indicative, based on OpenStreetMap paths and assumed "
               "assembly points. A person always confirms before any action.</p>"
               f'<p class="small" style="max-width:60em;margin-top:8px">{DISCLAIMER}</p>', dark=True)
-        with st.container(key="setup_status"):
-            with st.popover("Setup status"):
-                for label, ok in setup_checks():
-                    st.markdown(f"{':material/check_circle:' if ok else ':material/radio_button_unchecked:'} {label}")
-                st.caption("Everything not ticked is explained in README.md.")
         st.html('<div class="sw dark sw-foot"><p style="font-weight:600">BSD3513 Introduction to Artificial '
                 'Intelligence. <a class="goto-watch" href="#watch" style="color:#FDD301">Back to Watch</a></p></div>')
