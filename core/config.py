@@ -25,6 +25,12 @@ CONF_THRESHOLD = 0.50      # a frame "counts" if fire or smoke is at least this 
 ALERT_FRAMES = 5           # ...for this many processed frames in a row
 FRAME_STRIDE = 4           # process every 4th frame to keep the app fast on CPU
 DISPLAY_CONF = 0.25        # boxes below this are not drawn at all
+# Lowest and highest values of the Alert settings sliders. 0.70 is the strictest
+# threshold at which the CAM-05 fire video still raises an alert with the other
+# two sliders at any value, their maximum included.
+THRESHOLD_LIMITS = (0.30, 0.70)
+ALERT_FRAMES_LIMITS = (1, 15)
+FRAME_STRIDE_LIMITS = (1, 10)
 
 # ---------------------------------------------------------------------------
 # Campus geography

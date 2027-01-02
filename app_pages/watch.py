@@ -154,9 +154,9 @@ def render() -> dict | None:
                 start = st.button("Play again" if inc else "Start simulation", key="start",
                                   disabled=not ready)
             with st.popover("Alert settings", disabled=status == "pending"):
-                threshold = st.slider("Alert threshold", 0.10, 0.95, C.CONF_THRESHOLD, 0.05)
-                needed = st.slider("Frames in a row for an alert", 1, 15, C.ALERT_FRAMES, disabled=picture)
-                stride = st.slider("Check every Nth frame", 1, 10, C.FRAME_STRIDE, disabled=picture)
+                threshold = st.slider("Alert threshold", *C.THRESHOLD_LIMITS, C.CONF_THRESHOLD, 0.05)
+                needed = st.slider("Frames in a row for an alert", *C.ALERT_FRAMES_LIMITS, C.ALERT_FRAMES, disabled=picture)
+                stride = st.slider("Check every Nth frame", *C.FRAME_STRIDE_LIMITS, C.FRAME_STRIDE, disabled=picture)
                 if picture:
                     st.caption("A picture is checked once, so only the alert threshold is used.")
                     needed = 1
