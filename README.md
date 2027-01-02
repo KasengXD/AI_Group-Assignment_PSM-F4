@@ -16,7 +16,7 @@
 ASAPWatch is one scrolling page made of six full-screen sections. Scroll to move to the next section, or use the icon strip on the left.
 
 - **Watch:** Starts a simulation from a **video** or a still **picture** on a simulated campus camera (such as `CAM-05 · KK1 / KK3 / Payung Putih`) and uses a custom-trained YOLO model (`models/best.pt`) to find `fire` and `smoke`. An operator then confirms the fire or marks a false alarm. **Alert settings** holds the false-alarm controls:
-  - **Alert threshold:** Minimum detection confidence required (default: `0.50`)
+  - **Alert threshold:** Minimum detection confidence required (default: `0.50`, range `0.30` to `0.70`, set so the CAM-05 fire video still alerts at the maximum)
   - **Frames in a row for an alert:** Consecutive positive frames needed to raise an alert (default: `5`)
   - **Check every Nth frame:** Frame-sampling interval for speed (default: `4`)
 - **Map:** Interactive Leaflet/Folium campus map with cameras, assembly points and security posts. After a fire is confirmed it draws the shortest security patrol route (orange) and the evacuation route (blue dashed), found with Dijkstra's algorithm on UMPSA's pedestrian paths while avoiding the fire area. Hold `Ctrl` while scrolling to zoom.
