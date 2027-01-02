@@ -80,7 +80,7 @@ umpsa-safety-watch/
 
 ## Adding Your Own Videos and Pictures
 
-Name each file after its camera and upload it to the matching folder on GitHub (**Add file > Upload files**). No code change is needed.
+Name each file after its camera and upload it to the matching folder on GitHub (**Add file > Upload files**). No code change is needed. The Watch section shows only what exists: **Video**, **Picture**, or both to choose from. A camera with neither is left out there but stays on the map.
 
 | Camera | Video in `demo_videos/` | Picture in `demo_images/` |
 | :--- | :--- | :--- |

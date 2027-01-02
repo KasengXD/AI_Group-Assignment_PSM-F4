@@ -128,16 +128,17 @@ def render() -> dict | None:
     with left, st.container(key="text_watch"):
         words('<p class="small">ASAPWatch, UMPSA Gambang campus. Simulated CCTV feeds.</p>', dark=True)
         title = st.empty()
-        ids = [c["id"] for c in C.CAMERAS]
-        cam_id = st.pills("Camera", ids, default=DEFAULT_CAMERA, required=True, key="camera",
+        # Only cameras with a video or picture are offered (all, if no files exist yet)
+        ids = [c["id"] for c in C.CAMERAS if camera_files(c["id"])] or [c["id"] for c in C.CAMERAS]
+        cam_id = st.pills("Camera", ids, default=DEFAULT_CAMERA if DEFAULT_CAMERA in ids else ids[0],
+                          required=True, key="camera",
                           format_func=lambda i: f"{i} {camera_by_id(i)['name']}",
                           label_visibility="collapsed", on_change=change_source,
                           disabled=status == "pending")
         camera = camera_by_id(cam_id)
         files = camera_files(cam_id)
-        # Video and Picture are always offered, so it is clear what can be added
-        options = sorted({"Video", "Picture", *files}, key=lambda o: (o.startswith("Picture"), len(o), o))
-        source = st.pills("Play", options, default=next(iter(files), "Video"), required=True,
+        options = list(files) or ["Video"]  # only what this camera has
+        source = st.pills("Play", options, default=options[0], required=True,
                           key=f"source_{cam_id}", on_change=change_source, disabled=status == "pending",
                           label_visibility="collapsed")
         picture = source.startswith("Picture")
