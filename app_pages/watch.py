@@ -90,10 +90,13 @@ def tiles(values: list[float], streak: int, needed: int, threshold: float) -> st
     shown = values[-streak:] if streak else []
     boxes = "".join(
         f'<span class="tile"><i style="height:{v * 100:.0f}%"></i>'
-        f'<b>{f"{v:.2f}" if needed <= 8 else ""}</b></span>' for v in shown)
+        f'<b>{v:.2f}</b></span>' for v in shown)
     boxes += '<span class="tile"></span>' * (needed - len(shown))
+    # Many boxes get smaller text, and two rows where the space is narrow.
+    many = needed > 6
+    row = f'<div class="row{" many" if many else ""}" style="--all:{needed};--half:{(needed + 1) // 2}">'
     return (f'<div class="sw-tiles"><div class="head"><span>Frames in a row above {threshold:.2f}'
-            f'</span><span>{streak} of {needed}</span></div><div class="row">{boxes}</div></div>')
+            f'</span><span>{streak} of {needed}</span></div>{row}{boxes}</div></div>')
 
 
 def confidence_chart(history: list[dict], where=st) -> None:

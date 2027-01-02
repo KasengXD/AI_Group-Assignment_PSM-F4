@@ -82,13 +82,16 @@ a.sw-next span {{ font-size: 22px; }}
 .st-key-start button:disabled {{ background: #5B6881; border-color: #5B6881; color: #FFFFFF; }}
 .st-key-confirm button {{ background: #FFFFFF; color: {COLORS['red']}; border-color: #FFFFFF; }}
 .st-key-confirm button:hover {{ background: #F7E9EB; color: {COLORS['red']}; }}
-.sw-tiles {{ display: grid; gap: 8px; max-width: 560px; color: #FFFFFF; }}
+.sw-tiles {{ container-type: inline-size; display: grid; gap: 8px; width: 100%; max-width: 560px; color: #FFFFFF; }}
 .sw-tiles .head {{ display: flex; justify-content: space-between; font-weight: 600; }}
-.sw-tiles .row {{ display: flex; gap: 8px; }}
-.sw-tiles .tile {{ flex: 1; min-width: 0; height: clamp(64px, 12vh, 130px); border-radius: 8px; overflow: hidden;
+.sw-tiles .row {{ display: grid; grid-template-columns: repeat(var(--all), minmax(0, 1fr)); gap: 8px; }}
+.sw-tiles .row.many {{ gap: 4px; }}
+.sw-tiles .tile {{ min-width: 0; height: clamp(64px, 12vh, 130px); border-radius: 8px; overflow: hidden;
   background: rgba(255,255,255,.14); display: flex; align-items: flex-end; position: relative; }}
 .sw-tiles .tile i {{ width: 100%; background: {COLORS['yellow']}; }}
 .sw-tiles .tile b {{ position: absolute; left: 6px; bottom: 4px; font-size: 14px; font-weight: 600; color: {COLORS['navy']}; }}
+.sw-tiles .many .tile b {{ left: 0; right: 0; text-align: center; font-size: 13px; }}
+@container (max-width: 520px) {{ .sw-tiles .many {{ grid-template-columns: repeat(var(--half), minmax(0, 1fr)); }} .sw-tiles .many .tile {{ height: 56px; }} }}
 .st-key-feed {{ background: #060D1F; min-height: 100vh; height: 100%; position: relative; }}
 .st-key-feed [data-testid="stImage"], .st-key-feed [data-testid="stImageContainer"], .st-key-feed [data-testid="stFullScreenFrame"] > div {{ width: 100%; }}
 .st-key-feed img {{ width: 100% !important; height: 100vh; object-fit: contain; border-radius: 0; }}

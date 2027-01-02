@@ -28,9 +28,9 @@ def setup_checks() -> list[tuple[str, bool]]:
 def render() -> None:
     with st.container(key="text_about"):
         words('<h1>Security staff cannot watch every camera at once</h1>'
-              '<p class="lead">Peat and open-burning fires are common around Pekan and Kuantan, and the Gebeng '
-              "industrial area has had serious fires. Labs, workshops and hostels add their own risks. "
-              "ASAPWatch watches the feeds and helps the security team respond.</p>", dark=True)
+              '<p class="lead">Fires in hostels, labs and workshops on the UMPSA Gambang campus can grow before '
+              "anyone notices them on CCTV. ASAPWatch watches the feeds and helps the security team respond.</p>",
+              dark=True)
         words('<ol class="sw-steps">' + "".join(
             f"<li><h3>{title}</h3><p>{text}</p></li>" for title, text in STEPS) + "</ol>", dark=True)
         words('<p class="small" style="max-width:60em">The model learned from D-Fire images, not UMPSA footage. '
