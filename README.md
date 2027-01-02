@@ -1,13 +1,13 @@
 # ASAPWatch — UMPSA Campus Fire & Smoke Detection System
 
-![Python](https://img.shields.io/badge/Python-3.10%2B-blue?logo=python&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.11%2B-blue?logo=python&logoColor=white)
 ![Streamlit](https://img.shields.io/badge/Streamlit-Web%20App-FF4B4B?logo=streamlit&logoColor=white)
 ![Computer Vision](https://img.shields.io/badge/AI-YOLO%20Object%20Detection-00A86B)
 ![Course](https://img.shields.io/badge/UMPSA-BSD3513%20Artificial%20Intelligence-003366)
 
 **ASAPWatch (UMPSA Safety Watch)** is an AI-powered campus fire and smoke monitoring prototype developed for **BSD3513 Introduction to Artificial Intelligence** at **Universiti Malaysia Pahang Al-Sultan Abdullah (UMPSA)**. The system integrates real-time YOLO computer vision detection with automated geospatial graph routing for UMPSA Gambang to detect fire hazards early, filter false alarms, dispatch campus security, and guide occupants to safe assembly points.
 
-🔗 **Live Deployed App:** `[Paste your Streamlit Community Cloud URL here]`
+🔗 **Live Deployed App:** https://ai-groupasg-psm-f4.streamlit.app/
 
 ---
 
@@ -23,7 +23,7 @@ ASAPWatch is one scrolling page made of six full-screen sections. Scroll to move
 - **Respond:** Emergency numbers, a ready-to-send evacuation message (Telegram test group, or simulated) and the alert log.
 - **Detect:** Upload an image or a short video, or use a sample, to test the model.
 - **Results:** Test metrics (`results/metrics.json`) and every chart in `results/plots/`, each with its purpose and meaning.
-- **About:** Project background, how it works, limitations and setup status.
+- **About:** Project background, how it works, limitations and the demo footage disclaimer.
 
 ---
 
@@ -38,7 +38,7 @@ ASAPWatch is one scrolling page made of six full-screen sections. Scroll to move
 ## Repository Structure
 
 ```text
-umpsa-safety-watch/
+AI_Group-Assignment_PSM-F4/
 ├── app.py                        # Main Streamlit entry point: one page, six sections
 ├── requirements.txt              # Python package dependencies
 ├── packages.txt                  # System-level packages for cloud deployment
@@ -62,6 +62,9 @@ umpsa-safety-watch/
 │   ├── routing.py                # Shortest routes (security patrol & evacuation)
 │   ├── state.py                  # Streamlit session state management
 │   └── theme.py                  # Colours and styling
+├── data/
+│   ├── umpsa_walk.graphml        # UMPSA walking paths used for the routes
+│   └── umpsa_walk.png            # Picture of those paths
 ├── models/
 │   └── best.pt                   # Trained YOLO fire & smoke detection weights
 ├── scripts/
@@ -69,8 +72,9 @@ umpsa-safety-watch/
 │   ├── build_campus_graph.py     # UMPSA pedestrian footpath graph builder
 │   └── eval_alert_rule.py        # Consecutive-frame alert rule evaluation script
 ├── results/
-│   ├── metrics.json              # Saved validation performance metrics
+│   ├── metrics.json              # Saved test metrics
 │   └── plots/                    # Confusion matrices, PR/F1 curves, validation batches
+├── screenshots/                  # Pictures used in this README
 ├── demo_images/                  # Camera pictures (cam01.jpg ...) and sample images
 ├── demo_videos/                  # Camera videos (cam01.mp4 ...)
 └── assets/                       # ASAPWatch and UMPSA logos
@@ -101,11 +105,13 @@ Name each file after its camera and upload it to the matching folder on GitHub (
 
 ### 1. Clone the Repository
 ```bash
-git clone [https://github.com/](https://github.com/)[your-username]/umpsa-safety-watch.git
-cd umpsa-safety-watch
+git clone https://github.com/KasengXD/AI_Group-Assignment_PSM-F4.git
+cd AI_Group-Assignment_PSM-F4
 ```
 
 ### 2. Create & Activate a Virtual Environment
+Python 3.11 or newer is needed.
+
 - **Windows (PowerShell):**
   ```powershell
   python -m venv .venv
@@ -139,25 +145,27 @@ Access the interface in your browser at `http://localhost:8501`.
 
 ## Model Performance Summary
 
-*(Update with values from `results/metrics.json`)*
+YOLO26 nano (`yolo26n`), trained for 50 epochs at 640 px on the D-Fire dataset and tested on 4,306 D-Fire test images. The values come from `results/metrics.json`.
 
-| Metric | Value |
-| :--- | :--- |
-| **mAP@0.50** | `[0.XX]` |
-| **mAP@0.50:0.95** | `[0.XX]` |
-| **Precision** | `[0.XX]` |
-| **Recall** | `[0.XX]` |
+| Metric | Overall | Smoke | Fire |
+| :--- | :---: | :---: | :---: |
+| **mAP@0.50** | 0.776 | 0.835 | 0.717 |
+| **mAP@0.50:0.95** | 0.448 | 0.518 | 0.377 |
+| **Precision** | 0.785 | 0.839 | 0.730 |
+| **Recall** | 0.717 | 0.786 | 0.648 |
+
+The model finds smoke more reliably than fire. It learned from D-Fire images, not UMPSA footage.
 
 ---
 
-## Project Team — Group `[Group Name]`
+## Project Team — Group PSM-F4
 
 **Course:** BSD3513 Introduction to Artificial Intelligence (Semester I 2026/2027)  
 **Faculty:** Pusat Sains Matematik, Universiti Malaysia Pahang Al-Sultan Abdullah (UMPSA)
 
 | Name | Matric Number | Role |
 | :--- | :--- | :--- |
-| `[Member 1 Name]` | `[Matric ID]` | `[e.g., Model Training & Evaluation]` |
-| `[Member 2 Name]` | `[Matric ID]` | `[e.g., Campus Graph & Routing Logic]` |
-| `[Member 3 Name]` | `[Matric ID]` | `[e.g., Streamlit UI & Cloud Deployment]` |
-| `[Member 4 Name]` | `[Matric ID]` | `[e.g., Testing & Technical Report]` |
+| MOK KER QIN | SD24032 | Model Training & Evaluation |
+| WONG KA SENG | SD24037 | Campus Graph & Routing Logic |
+| WONG JIA YING | SD24048 | Streamlit UI & Cloud Deployment |
+| CHAN WAN WEN | SD24059 | Testing & Technical Report |
