@@ -7,7 +7,7 @@
 
 **ASAPWatch (UMPSA Safety Watch)** is an AI-powered campus fire and smoke monitoring prototype developed for **BSD3513 Introduction to Artificial Intelligence** at **Universiti Malaysia Pahang Al-Sultan Abdullah (UMPSA)**. The system integrates real-time YOLO computer vision detection with automated geospatial graph routing for UMPSA Gambang to detect fire hazards early, filter false alarms, dispatch campus security, and guide occupants to safe assembly points.
 
-🔗 **Live Deployed App:** `[Paste your Streamlit Community Cloud URL here]`
+🔗 **Live Deployed App:** https://ai-groupasg-psm-f4.streamlit.app/
 
 ---
 
@@ -158,7 +158,7 @@ The model finds smoke more reliably than fire. It learned from D-Fire images, no
 
 ---
 
-## Project Team — Group `[Group Name]`
+## Project Team — Group PSM-F4
 
 **Course:** BSD3513 Introduction to Artificial Intelligence (Semester I 2026/2027)  
 **Faculty:** Pusat Sains Matematik, Universiti Malaysia Pahang Al-Sultan Abdullah (UMPSA)
